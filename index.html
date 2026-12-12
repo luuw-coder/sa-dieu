@@ -1,0 +1,16 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>OpenRig Studio</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#262626"><link rel="stylesheet" href="style.css"></head>
+<body data-mode="L">
+<div id="top"><button class="tab" data-k="L">Bố cục</button><button class="tab" data-k="B">Xương</button><button class="tab" data-k="A">Hoạt hình</button><i style="flex:1"></i><button data-a="undo">↶</button><button data-a="redo">↷</button><button data-a="menu">⋮</button></div>
+<div id="mid"><div id="sw"><canvas id="cv"></canvas></div><div id="panel"><b>Lớp & xương</b><div id="ll"></div><div id="pp"></div></div></div>
+<div id="tl"><div class="row"><button data-a="f0">⏮</button><button data-a="fm">◀</button><button data-a="play" id="pl">▶</button><button data-a="fp">▶|</button><span id="lb" class="m" style="flex:1;text-align:center"></span></div><canvas id="tc"></canvas></div>
+<div id="tools">
+<button id="tg" data-md="LBA"><b>☰</b>Lớp</button>
+<button data-t="move" data-md="LA"><b>✋</b>Chọn</button><button data-t="pivot" data-md="L"><b>🎯</b>Tâm</button><button data-a="imp" data-md="L"><b>📥</b>Nhập</button><button data-a="addtxt" data-md="L"><b>🔤</b>Chữ</button><button data-t="draw" data-md="L"><b>✏️</b>Vẽ</button><button data-a="shape-rect" data-md="L"><b>▭</b>Chữ nhật</button><button data-a="shape-ell" data-md="L"><b>◯</b>Elip</button><button data-a="shape-tri" data-md="L"><b>△</b>Tam giác</button><button data-a="shape-star" data-md="L"><b>★</b>Sao</button><input type="color" id="pc" value="#e8484f" data-md="L" style="flex:0 0 auto;width:56px;height:52px;padding:2px;border:0;border-radius:6px;background:var(--p2)">
+<button data-t="bone" data-md="B"><b>🦴</b>Vẽ xương</button><button data-t="move" data-md="B"><b>🔄</b>Xoay</button><button data-t="ik" data-md="B"><b>⛓</b>IK</button>
+<button data-a="key" data-md="A"><b>◆</b>Key</button><button data-a="keyall" data-md="A"><b>◆◆</b>Tất cả</button><button data-a="keydel" data-md="A"><b>✕</b>Xoá key</button><button data-a="loop" data-md="A"><b>↺</b>Lặp</button>
+<select id="ez" data-md="A"><option value="io">Mượt</option><option value="li">Đều</option><option value="ei">Vào chậm</option><option value="eo">Ra chậm</option><option value="bk">Nảy</option><option value="st">Bước</option></select><select id="pre" data-md="A"><option value="">⚡ Hài</option></select>
+<button data-a="lock" data-md="LBA"><b>🔓</b>Khoá</button><button data-a="fit" data-md="LBA"><b>⤢</b>Vừa</button></div>
+<div id="menu"><div></div></div><div id="toast"></div>
+<input type="file" id="fi" accept="image/*,video/*,.gif" multiple hidden><input type="file" id="fp" accept=".rigproj,.json" hidden>
+<script src="core.js"></script><script src="timeline.js"></script><script src="stage.js"></script><script src="bones.js"></script><script src="layers.js"></script><script src="project.js"></script><script src="main.js"></script>
+</body></html>
