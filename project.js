@@ -1,26 +1,15 @@
-/* PROJECT: nhập ảnh/video, lưu, xuất video */
-/* import/export */
-const dl=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)};
-$('#fi').onchange=e=>{for(const f of e.target.files){const id='a'+Date.now()+Math.random().toString(36).slice(2,6),nm=f.name.replace(/\.\w+$/,'').slice(0,18);
-if(f.type.startsWith('audio')){const r=new FileReader();r.onload=()=>{A[id]=r.result;getEl(id);mk({type:'aud',name:nm,src:id,at:fr,vol:1});sel=P.n-1;commit();toast('Âm thanh bắt đầu tại frame '+fr+' (chỉnh ở mục Bắt đầu)')};r.readAsDataURL(f)}else if(f.type.startsWith('video')){const v=document.createElement('video');v.src=URL.createObjectURL(f);v.muted=v.loop=v.playsInline=true;IM[id]=v;v.onloadeddata=()=>{const s=Math.min(1,P.w*.6/v.videoWidth);mk({type:'vid',name:nm,src:id,sx:s,sy:s});sel=P.n-1;commit();toast('Video chưa được lưu vào dự án — chỉ dùng trong phiên này')}}
-else{const r=new FileReader();r.onload=()=>{A[id]=r.result;const i=getEl(id);i.onload=()=>{const s=Math.min(1,P.w*.6/i.naturalWidth,P.h*.6/i.naturalHeight);mk({name:nm,src:id,sx:s,sy:s});sel=P.n-1;commit();if(/gif/i.test(f.type))toast('GIF được nhập dưới dạng 1 khung hình tĩnh')}};r.readAsDataURL(f)}}e.target.value=''};
-$('#fp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());P=d.P;A=d.A||{};IM={};sel=0;H=[];hi=-1;fit();setF(0);commit();toast('Đã mở dự án')}catch{toast('Tệp dự án không hợp lệ')}e.target.value=''};
-function exp(h){if(!window.MediaRecorder)return toast('Trình duyệt không hỗ trợ xuất video');const Wd=Math.round(h*P.w/P.h/2)*2,c=document.createElement('canvas');c.width=Wd;c.height=h;const x=c.getContext('2d');
-const mt=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));if(!mt)return toast('Không có bộ mã hoá video nào khả dụng');
-if(playing)play();const st=c.captureStream(P.fps),AC=window.AC||(window.AC=new AudioContext()),DS=window.DS||(window.DS=AC.createMediaStreamDestination());AC.resume();P.nodes.forEach(n=>{const e=n.type=='aud'&&getEl(n.src);if(e){const s=e._ms||(e._ms=AC.createMediaElementSource(e));if(!e._c){s.connect(DS);s.connect(AC.destination);e._c=1}}});DS.stream.getAudioTracks().forEach(t=>st.addTrack(t));const rec=new MediaRecorder(st,{mimeType:mt,videoBitsPerSecond:h>=1080?12e6:h>=720?7e6:3.5e6}),ch=[];rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
-ex=1;fr=0;P.nodes.forEach(n=>ev(n,0));vsync();rec.onstop=()=>{ex=0;dl(new Blob(ch,{type:mt.split(';')[0]}),'openrig-'+h+'p.'+(mt.includes('mp4')?'mp4':'webm'));vsync();setF(0);toast('Đã xuất '+h+'p')};
-toast('Đang xuất '+h+'p… giữ màn hình sáng');rec.start();const t0=performance.now();
-(function L(){const f=Math.floor((performance.now()-t0)/1000*P.fps);if(f>=P.dur){rec.stop();return}fr=f;P.nodes.forEach(n=>ev(n,f));ik();vsync();x.setTransform(1,0,0,1,0,0);x.fillStyle=P.bg;x.fillRect(0,0,Wd,h);x.scale(Wd/P.w,h/P.h);scene(x);requestAnimationFrame(L)})()}
-const ASP=[[1280,720,'16:9'],[720,1280,'9:16'],[1000,1000,'1:1'],[1080,1350,'4:5']];
-function menu(){const m=$('#menu');m.classList.add('open');m.firstElementChild.innerHTML=`<button data-m="new">📄 Dự án mới</button><button data-m="save">💾 Lưu .rigproj</button><button data-m="open">📂 Mở .rigproj</button><button data-m="asp">▭ Khổ hình: ${ASP.find(a=>a[0]==P.w&&a[1]==P.h)?.[2]||P.w+'×'+P.h}</button><button data-m="fps">⏱ FPS: ${P.fps}</button><button data-m="dur">⏳ Thời lượng: ${(P.dur/P.fps).toFixed(1)}s</button><button data-m="bg">🎨 Màu nền</button><button data-m="grid">▦ Lưới: ${grid?'bật':'tắt'}</button><button data-m="t">🔤 Thêm chữ meme</button><button data-m="e480">🎬 Xuất 480p</button><button data-m="e720">🎬 Xuất 720p</button><button data-m="e1080">🎬 Xuất 1080p</button><button data-m="x" style="grid-column:1/3">Đóng</button>`}
-$('#menu').onclick=e=>{const k=e.target.dataset.m;if(!k&&e.target.id!='menu')return;$('#menu').classList.remove('open');if(!k)return;
-if(k=='new'){if(confirm('Xoá dự án hiện tại?')){P={w:1280,h:720,fps:24,dur:96,bg:'#ffffff',nodes:[],n:1};A={};IM={};sel=0;H=[];hi=-1;fit();setF(0);commit()}}
-else if(k=='save')dl(new Blob([JSON.stringify({P,A})],{type:'application/json'}),'du-an.rigproj');else if(k=='open')$('#fp').click();
-else if(k=='asp'){const i=ASP.findIndex(a=>a[0]==P.w&&a[1]==P.h),a=ASP[(i+1)%ASP.length];P.w=a[0];P.h=a[1];fit();commit()}
-else if(k=='fps'){const v=+prompt('FPS (6–60)',P.fps);if(v>=6&&v<=60){P.dur=Math.round(P.dur/P.fps*v);P.fps=v;commit();setF(fr)}}
-else if(k=='dur'){const v=+prompt('Thời lượng (giây)',P.dur/P.fps);if(v>0&&v<=300){P.dur=Math.round(v*P.fps);commit();setF(fr)}}
-else if(k=='bg'){const v=prompt('Màu nền (vd #ffffff)',P.bg);if(v){P.bg=v;commit()}}
-else if(k=='grid'){grid=!grid;render()}
-else if(k=='t'){const v=prompt('Nội dung chữ','???');if(v){mk({type:'txt',name:'Chữ',txt:v,col:'#ffffff'});sel=P.n-1;commit()}}
-else if(k[0]=='e')exp(+k.slice(1))};
-document.addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(e.key==' '){e.preventDefault();play()}else if((e.ctrlKey||e.metaKey)&&e.key=='z'){e.preventDefault();hist(e.shiftKey?1:-1)}else if(e.key=='Delete'&&S()){delNode(S());commit()}});
+/* CORE: toạ độ dự án P.w×P.h là hệ toạ độ chung cho mọi module */
+
+const $=s=>document.querySelector(s),I=[1,0,0,1,0,0],PR=['x','y','rot','sx','sy','op'];
+const mul=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
+const inv=m=>{const d=m[0]*m[3]-m[1]*m[2]||1e-9;return[m[3]/d,-m[1]/d,-m[2]/d,m[0]/d,(m[2]*m[5]-m[3]*m[4])/d,(m[1]*m[4]-m[0]*m[5])/d]};
+const ap=(m,x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];
+const loc=n=>{const c=Math.cos(n.rot),s=Math.sin(n.rot);return[c*n.sx,s*n.sx,-s*n.sy,c*n.sy,n.x,n.y]};
+const EASE={li:t=>t,ei:t=>t*t,eo:t=>t*(2-t),io:t=>t<.5?2*t*t:-1+(4-2*t)*t,st:()=>0,bk:t=>1+2.70158*(t-1)**3+1.70158*(t-1)**2};
+const PRE={'Rung':[[0,{}],[2,{x:14,rot:.05}],[4,{x:-14,rot:-.05}],[6,{x:12}],[8,{x:-12}],[10,{}]],'Nảy':[[0,{}],[6,{y:-100,sx:.9,sy:1.18}],[12,{}],[15,{sy:.75,sx:1.25}],[19,{}]],'Xoay':[[0,{}],[18,{rot:6.283}]],'Zoom đột ngột':[[0,{}],[3,{sx:1.7,sy:1.7}],[10,{}]],'Lắc lư':[[0,{}],[4,{rot:.25}],[8,{rot:-.25}],[12,{rot:.2}],[16,{rot:-.2}],[20,{}]],'Co giãn':[[0,{}],[5,{sx:.7,sy:1.4}],[10,{sx:1.35,sy:.7}],[15,{}]]};
+Object.keys(PRE).forEach(k=>$('#pre').add(new Option('⚡ '+k,k)));
+let P={version:2,id:'p_init',name:'Dự án mới',w:1080,h:1920,fps:24,dur:96,bg:'#ffffff',nodes:[],n:1,actions:[]},A={},IM={},sel=0,fr=0,tool='move',V={x:0,y:0,z:1},playing=0,lock=0,auto=1,grid=1,T0=0,H=[],hi=-1,ex=0;
+const byId=id=>P.nodes.find(n=>n.id==id),S=()=>byId(sel),esc=s=>String(s).replace(/[<>&"]/g,'');
+const mk=o=>{const n={id:P.n++,name:'Lớp',type:'img',x:P.w/2,y:P.h/2,rot:0,sx:1,sy:1,op:1,px:.5,py:.5,par:0,vis:1,lock:0,depth:1,keys:[],f:{b:1,c:1,s:1,bl:0}};Object.assign(n,o);P.nodes.push(n);return n};
+const W=n=>mul(n.par&&byId(n.par)?W(byId(n.par)):I,loc(n));
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)};
