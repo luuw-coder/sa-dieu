@@ -8,7 +8,7 @@ const loc=n=>{const c=Math.cos(n.rot),s=Math.sin(n.rot);return[c*n.sx,s*n.sx,-s*
 const EASE={li:t=>t,ei:t=>t*t,eo:t=>t*(2-t),io:t=>t<.5?2*t*t:-1+(4-2*t)*t,st:()=>0,bk:t=>1+2.70158*(t-1)**3+1.70158*(t-1)**2};
 const PRE={'Rung':[[0,{}],[2,{x:14,rot:.05}],[4,{x:-14,rot:-.05}],[6,{x:12}],[8,{x:-12}],[10,{}]],'Nảy':[[0,{}],[6,{y:-100,sx:.9,sy:1.18}],[12,{}],[15,{sy:.75,sx:1.25}],[19,{}]],'Xoay':[[0,{}],[18,{rot:6.283}]],'Zoom đột ngột':[[0,{}],[3,{sx:1.7,sy:1.7}],[10,{}]],'Lắc lư':[[0,{}],[4,{rot:.25}],[8,{rot:-.25}],[12,{rot:.2}],[16,{rot:-.2}],[20,{}]],'Co giãn':[[0,{}],[5,{sx:.7,sy:1.4}],[10,{sx:1.35,sy:.7}],[15,{}]]};
 Object.keys(PRE).forEach(k=>$('#pre').add(new Option('⚡ '+k,k)));
-let P={w:1280,h:720,fps:24,dur:96,bg:'#ffffff',nodes:[],n:1},A={},IM={},sel=0,fr=0,tool='move',V={x:0,y:0,z:1},playing=0,lock=0,auto=0,grid=1,T0=0,H=[],hi=-1,ex=0;
+let P={w:1280,h:720,fps:24,dur:96,bg:'#ffffff',nodes:[],n:1},A={},IM={},sel=0,fr=0,tool='move',V={x:0,y:0,z:1},playing=0,lock=0,auto=1,grid=1,T0=0,H=[],hi=-1,ex=0;
 const byId=id=>P.nodes.find(n=>n.id==id),S=()=>byId(sel),esc=s=>String(s).replace(/[<>&"]/g,'');
 const mk=o=>{const n={id:P.n++,name:'Lớp',type:'img',x:P.w/2,y:P.h/2,rot:0,sx:1,sy:1,op:1,px:.5,py:.5,par:0,vis:1,lock:0,keys:[],f:{b:1,c:1,s:1,bl:0}};Object.assign(n,o);P.nodes.push(n);return n};
 const W=n=>mul(n.par&&byId(n.par)?W(byId(n.par)):I,loc(n));
